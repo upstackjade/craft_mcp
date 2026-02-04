@@ -71,8 +71,15 @@ export class CraftClient {
     if (params?.limit) searchParams.set("limit", params.limit.toString());
 
     const query = searchParams.toString();
-    const endpoint = `/workspaces/${this.workspaceId}/items${query ? `?${query}` : ""}`;
+    const endpoint = `/workspace/${this.workspaceId}/items${query ? `?${query}` : ""}`;
     return this.request(endpoint);
+  }
+
+  /**
+   * Get a specific item by ID
+   */
+  async getItem(itemId: string): Promise<unknown> {
+    return this.request(`/item/${itemId}`);
   }
 
   /**

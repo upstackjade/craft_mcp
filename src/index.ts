@@ -84,6 +84,20 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           required: [],
         },
       },
+      {
+        name: "craft_get_item",
+        description: "Get a specific item by ID from craft.io (e.g., UPS-1234)",
+        inputSchema: {
+          type: "object",
+          properties: {
+            itemId: {
+              type: "string",
+              description: "The item ID (e.g., UPS-1234)",
+            },
+          },
+          required: ["itemId"],
+        },
+      },
     ],
   };
 });
@@ -128,6 +142,19 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           {
             type: "text",
             text: JSON.stringify(items, null, 2),
+          },
+        ],
+      };
+    }
+
+    case "craft_get_item": {
+      const params = args as { itemId: string };
+      const item = await craftClient.getItem(params.itemId);
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(item, null, 2),
           },
         ],
       };
