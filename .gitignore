@@ -28,3 +28,9 @@ coverage/
 
 # Misc
 *.tgz
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Test output
+craft_items.json
