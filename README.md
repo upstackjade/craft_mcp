@@ -16,9 +16,13 @@ Set the following environment variables:
 ```bash
 export CRAFT_API_KEY="your-api-key"
 export CRAFT_WORKSPACE_ID="your-workspace-id"
-export CRAFT_ACCOUNT_ID="your-account-id"      # optional
+export CRAFT_ACCOUNT_ID="your-account-id"
 export CRAFT_PORTAL_ID="your-portal-id"        # optional
 ```
+
+- **CRAFT_API_KEY**: Your craft.io API key
+- **CRAFT_WORKSPACE_ID**: The workspace ID (used for `/workspace/{id}/items` endpoint)
+- **CRAFT_ACCOUNT_ID**: The account ID (used for `/workspaces/{id}` endpoint to list workspaces)
 
 ## Usage
 
@@ -34,7 +38,8 @@ Add to your Claude Code MCP settings (`~/.claude/settings.json`):
       "args": ["/path/to/craft_mcp/dist/index.js"],
       "env": {
         "CRAFT_API_KEY": "your-api-key",
-        "CRAFT_WORKSPACE_ID": "your-workspace-id"
+        "CRAFT_WORKSPACE_ID": "your-workspace-id",
+        "CRAFT_ACCOUNT_ID": "your-account-id"
       }
     }
   }
@@ -54,8 +59,7 @@ npm start
 | `craft_ping` | Test connectivity to craft.io API |
 | `craft_get_workspace` | Get workspace details |
 | `craft_get_items` | Get items (products, features, etc.) from workspace |
-
-*More tools will be added based on craft.io API capabilities.*
+| `craft_get_item` | Get a specific item by ID (e.g., `UPS-1234`) |
 
 ## Development
 
