@@ -5,8 +5,8 @@
 
 export interface CraftClientConfig {
   apiKey: string;
-  workspaceId: string;
-  accountId?: string;
+  workspaceId: string;  // The actual workspace ID for /workspace/{id}/items
+  accountId?: string;   // The account ID for /workspaces/{id} (listing workspaces)
   portalId?: string;
   baseUrl?: string;
 }
@@ -21,7 +21,8 @@ export class CraftClient {
   constructor(config: CraftClientConfig) {
     this.apiKey = config.apiKey;
     this.workspaceId = config.workspaceId;
-    this.accountId = config.accountId;
+    // If accountId not provided, use workspaceId for backward compatibility
+    this.accountId = config.accountId ?? config.workspaceId;
     this.portalId = config.portalId;
     this.baseUrl = config.baseUrl ?? "https://api.craft.io";
   }
@@ -56,10 +57,11 @@ export class CraftClient {
   }
 
   /**
-   * Get workspace details
+   * Get workspace details (lists workspaces for the account)
+   * Uses /workspaces/{accountId} endpoint
    */
   async getWorkspace(): Promise<unknown> {
-    return this.request(`/workspaces/${this.workspaceId}`);
+    return this.request(`/workspaces/${this.accountId}`);
   }
 
   /**
@@ -71,15 +73,44 @@ export class CraftClient {
     if (params?.limit) searchParams.set("limit", params.limit.toString());
 
     const query = searchParams.toString();
-    const endpoint = `/workspaces/${this.workspaceId}/items${query ? `?${query}` : ""}`;
+    // Note: API uses singular /workspace/ not /workspaces/
+    const endpoint = `/workspace/${this.workspaceId}/items${query ? `?${query}` : ""}`;
     return this.request(endpoint);
   }
 
   /**
-   * Get a specific item by ID
+   * Get a specific item by ID (shortId like UPS-1234 or numeric ID)
    */
   async getItem(itemId: string): Promise<unknown> {
-    return this.request(`/workspaces/${this.workspaceId}/items/${itemId}`);
+    // Check if it's a numeric ID (can use /item/{id} directly)
+    if (/^\d+$/.test(itemId)) {
+      return this.request(`/item/${itemId}`);
+    }
+
+    // It's a shortId - need to search through paginated items
+    const perPage = 100;
+    let page = 1;
+    let totalPages = 1;
+
+    do {
+      const response = await this.request<{
+        items: Array<{ id: string; shortId: string; [key: string]: unknown }>;
+        metadata: { totalPages: number };
+      }>(`/workspace/${this.workspaceId}/items?fields=all&limit=${perPage}&page=${page}`);
+
+      totalPages = response.metadata.totalPages;
+
+      // Find item with matching shortId
+      const item = response.items.find((i) => i.shortId === itemId);
+      if (item) {
+        // Found it - return the full item (already have all fields)
+        return item;
+      }
+
+      page++;
+    } while (page <= totalPages);
+
+    throw new Error(`Item with shortId "${itemId}" not found`);
   }
 
   /**
